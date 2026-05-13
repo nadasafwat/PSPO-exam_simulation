@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSPO I Exam Simulation — Professional Scrum Product Owner</title>
+    <meta name="description" content="Full 80-question PSPO I certification exam simulation with timer, scoring, and detailed explanations based on Scrum Guide 2020.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- ==================== START SCREEN ==================== -->
+    <div id="start-screen" class="screen active">
+        <div class="start-container">
+            <div class="logo-badge">PSPO I</div>
+            <h1>Professional Scrum Product Owner&trade;</h1>
+            <p class="subtitle">Exam Simulation</p>
+            
+            <div class="exam-info-grid">
+                <div class="info-card">
+                    <span class="info-icon">📝</span>
+                    <span class="info-label">Questions</span>
+                    <span class="info-value">80</span>
+                </div>
+                <div class="info-card">
+                    <span class="info-icon">⏱️</span>
+                    <span class="info-label">Time Limit</span>
+                    <span class="info-value">60 min</span>
+                </div>
+                <div class="info-card">
+                    <span class="info-icon">🎯</span>
+                    <span class="info-label">Pass Score</span>
+                    <span class="info-value">85%</span>
+                </div>
+                <div class="info-card">
+                    <span class="info-icon">📖</span>
+                    <span class="info-label">Source</span>
+                    <span class="info-value">Scrum Guide 2020</span>
+                </div>
+            </div>
+
+            <div class="exam-rules">
+                <h3>⚠️ Exam Rules</h3>
+                <ul>
+                    <li>This is a <strong>closed-book</strong> exam — no references allowed</li>
+                    <li>Questions are <strong>multiple-choice</strong> and <strong>multi-select</strong></li>
+                    <li>Multi-select questions will indicate how many answers to choose</li>
+                    <li>You must score <strong>68/80 (85%)</strong> or higher to pass</li>
+                    <li>You can navigate between questions and flag them for review</li>
+                    <li>Timer starts when you click "Begin Exam"</li>
+                </ul>
+            </div>
+
+            <button id="begin-btn" class="btn-primary" onclick="startExam()">
+                Begin Exam
+                <span class="btn-arrow">→</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== EXAM SCREEN ==================== -->
+    <div id="exam-screen" class="screen">
+        <!-- Top Bar -->
+        <header id="exam-header">
+            <div class="header-left">
+                <span class="header-logo">PSPO I</span>
+                <span class="header-divider">|</span>
+                <span id="question-counter">Question 1 of 80</span>
+            </div>
+            <div class="header-center">
+                <div id="timer" class="timer">
+                    <span class="timer-icon">⏱️</span>
+                    <span id="timer-display">60:00</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button id="flag-btn" class="btn-icon" onclick="toggleFlag()" title="Flag for review">
+                    🚩
+                </button>
+                <button id="navigator-toggle" class="btn-icon" onclick="toggleNavigator()" title="Question navigator">
+                    ▦
+                </button>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div id="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+
+        <!-- Main Content -->
+        <main id="exam-main">
+            <!-- Question Navigator Panel -->
+            <aside id="question-navigator" class="navigator-hidden">
+                <h3>Question Navigator</h3>
+                <div class="navigator-legend">
+                    <span class="legend-item"><span class="dot dot-current"></span>Current</span>
+                    <span class="legend-item"><span class="dot dot-answered"></span>Answered</span>
+                    <span class="legend-item"><span class="dot dot-flagged"></span>Flagged</span>
+                    <span class="legend-item"><span class="dot dot-unanswered"></span>Unanswered</span>
+                </div>
+                <div id="navigator-grid"></div>
+                <div class="navigator-stats">
+                    <span id="nav-answered">0 answered</span>
+                    <span id="nav-flagged">0 flagged</span>
+                    <span id="nav-remaining">80 remaining</span>
+                </div>
+            </aside>
+
+            <!-- Question Area -->
+            <section id="question-area">
+                <div id="question-domain" class="domain-badge"></div>
+                <div id="multi-select-hint" class="multi-hint" style="display:none;"></div>
+                <h2 id="question-text"></h2>
+                <div id="options-container"></div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <footer id="exam-footer">
+            <button id="prev-btn" class="btn-secondary" onclick="prevQuestion()" disabled>
+                ← Previous
+            </button>
+            <div class="footer-center">
+                <button id="submit-exam-btn" class="btn-danger" onclick="confirmSubmit()">
+                    Submit Exam
+                </button>
+            </div>
+            <button id="next-btn" class="btn-secondary" onclick="nextQuestion()">
+                Next →
+            </button>
+        </footer>
+    </div>
+
+    <!-- ==================== RESULTS SCREEN ==================== -->
+    <div id="results-screen" class="screen">
+        <div class="results-container">
+            <div id="results-badge" class="results-badge"></div>
+            <h1 id="results-title"></h1>
+            <p id="results-subtitle"></p>
+            
+            <div class="score-circle-container">
+                <svg id="score-circle" viewBox="0 0 200 200">
+                    <circle class="score-bg" cx="100" cy="100" r="85"/>
+                    <circle id="score-arc" class="score-arc" cx="100" cy="100" r="85"/>
+                </svg>
+                <div class="score-text">
+                    <span id="score-percent">0%</span>
+                    <span id="score-fraction">0/80</span>
+                </div>
+            </div>
+
+            <div class="results-stats-grid">
+                <div class="stat-card correct">
+                    <span class="stat-number" id="stat-correct">0</span>
+                    <span class="stat-label">Correct</span>
+                </div>
+                <div class="stat-card incorrect">
+                    <span class="stat-number" id="stat-incorrect">0</span>
+                    <span class="stat-label">Incorrect</span>
+                </div>
+                <div class="stat-card unanswered">
+                    <span class="stat-number" id="stat-unanswered">0</span>
+                    <span class="stat-label">Unanswered</span>
+                </div>
+                <div class="stat-card time">
+                    <span class="stat-number" id="stat-time">--:--</span>
+                    <span class="stat-label">Time Used</span>
+                </div>
+            </div>
+
+            <div class="domain-breakdown">
+                <h3>Performance by Domain</h3>
+                <div id="domain-bars"></div>
+            </div>
+
+            <div class="results-actions">
+                <button class="btn-primary" onclick="reviewAnswers()">
+                    📋 Review All Answers
+                </button>
+                <button class="btn-secondary" onclick="retakeExam()">
+                    🔄 Retake Exam
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== REVIEW SCREEN ==================== -->
+    <div id="review-screen" class="screen">
+        <header id="review-header">
+            <h2>📋 Answer Review</h2>
+            <div class="review-filters">
+                <button class="filter-btn active" onclick="filterReview('all', this)">All (80)</button>
+                <button class="filter-btn" onclick="filterReview('incorrect', this)" id="filter-incorrect-btn">Incorrect</button>
+                <button class="filter-btn" onclick="filterReview('correct', this)">Correct</button>
+                <button class="filter-btn" onclick="filterReview('unanswered', this)">Unanswered</button>
+            </div>
+            <button class="btn-secondary" onclick="backToResults()">← Back to Results</button>
+        </header>
+        <div id="review-list"></div>
+    </div>
+
+    <!-- ==================== CONFIRM MODAL ==================== -->
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3>⚠️ Submit Exam?</h3>
+            <p id="modal-message"></p>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">Continue Exam</button>
+                <button class="btn-danger" onclick="submitExam()">Submit Now</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
